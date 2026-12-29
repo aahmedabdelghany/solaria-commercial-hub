@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #0ea5e9;
+  --color-secondary: #6366f1;
+  --color-accent: #f59e0b;
+  --color-bg: #020617;
+  --color-surface: #0f172a;
+  --color-text: #f8fafc;
+  --color-status-available: #10b981;
+  --color-status-reserved: #f59e0b;
+  --color-status-sold: #f43f5e;
+  --font-app: 'Cairo', 'Inter', system-ui, sans-serif;
+}
+
 @layer base {
   html,
   body,
@@ -11,7 +24,9 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-app);
   }
 }
 

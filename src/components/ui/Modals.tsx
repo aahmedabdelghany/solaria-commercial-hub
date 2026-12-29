@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { CheckCircle2, FileBox, MapPin, RotateCcw, Upload, Users, X } from 'lucide-react';
-import { LeadInquiry, ShopUnit } from '../../types';
+import { CheckCircle2, FileBox, MapPin, Navigation, RotateCcw, Upload, X } from 'lucide-react';
+import { AppConfig, LeadInquiry, ShopUnit } from '../../types';
 
-export function LocationModal({ onClose }: { onClose: () => void }) {
+export function LocationModal({
+  config,
+  onClose,
+}: {
+  config: AppConfig;
+  onClose: () => void;
+}) {
   const [viewIdx, setViewIdx] = useState<1 | 2>(1);
 
   return (
@@ -11,15 +17,20 @@ export function LocationModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <MapPin className="h-5 w-5 text-sky-400" />
-            <h3 className="text-base font-bold text-white">الموقع العام ومحيط المشروع (Location HUD)</h3>
+            <div>
+              <h3 className="text-base font-bold text-white">الموقع العام ومعالم المنطقة</h3>
+              <p className="text-[11px] text-slate-400">
+                {config.rtl ? config.location.addressAr : config.location.addressEn}
+              </p>
+            </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2">
               <button
                 onClick={() => setViewIdx(1)}
@@ -38,19 +49,37 @@ export function LocationModal({ onClose }: { onClose: () => void }) {
                 تفاصيل المحاور والمداخل
               </button>
             </div>
-            <span className="text-xs text-slate-400">مباشرة على المحور الرئيسي والمنطقة التجارية</span>
+            <span className="text-xs text-slate-400">{config.contact.salesOfficeHours}</span>
           </div>
 
           <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
             <img
-              src={viewIdx === 1 ? '/images/location-aerial-1.jpg' : '/images/location-aerial-2.jpg'}
+              src={viewIdx === 1 ? config.location.mapImage1 : config.location.mapImage2}
               alt="Aerial Masterplan"
-              className="max-h-[60vh] w-full object-cover"
+              className="max-h-[48vh] w-full object-cover"
             />
-            <div className="absolute bottom-3 right-3 rounded-xl border border-sky-500/40 bg-slate-950/85 px-3 py-2 text-xs text-slate-200 backdrop-blur-md">
-              <strong className="text-sky-400">Solaria Commercial Hub:</strong> يخدم الكثافة السكنية المحيطة مع واجهة مباشرة على المحور الرئيسي.
-            </div>
           </div>
+
+          {/* Landmarks / POIs from Config */}
+          {config.location.landmarks.length > 0 && (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {config.location.landmarks.map((lm) => (
+                <div
+                  key={lm.id}
+                  className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5 text-xs"
+                >
+                  <div className="flex items-center gap-1.5 font-bold text-white">
+                    <Navigation className="h-3.5 w-3.5 text-sky-400" />
+                    <span>{config.rtl ? lm.nameAr : lm.nameEn}</span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>{lm.category}</span>
+                    <span className="font-bold text-emerald-400">{lm.distance}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -85,10 +114,10 @@ export function GlbUploadModal({
 
         <div className="space-y-4 p-5 text-xs">
           <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5 leading-relaxed text-slate-200">
-            <p className="font-bold text-sky-300">إزاي تربط موديل Blender / 3ds Max بالسيستم أوتوماتيك؟</p>
+            <p className="font-bold text-sky-300">إزاي تربط موديل Revit / Blender بالسيستم أوتوماتيك؟</p>
             <p className="mt-1 text-slate-300">
               سمّي كل محل جوه الموديل باسم زي <code className="rounded bg-slate-800 px-1.5 py-0.5 text-amber-300">GF-01</code> أو{' '}
-              <code className="rounded bg-slate-800 px-1.5 py-0.5 text-amber-300">Shop_01</code> وصدره بصيغة <code className="rounded bg-slate-800 px-1.5 py-0.5 text-emerald-300">.glb</code> مضغوطة. السيستم هيلونهم بالأسعار والحالات ويربطهم بقاعدة البيانات فوراً!
+              <code className="rounded bg-slate-800 px-1.5 py-0.5 text-amber-300">Shop_01</code> وصدره بصيغة <code className="rounded bg-slate-800 px-1.5 py-0.5 text-emerald-300">.glb</code> مضغوطة.
             </p>
           </div>
 
@@ -239,91 +268,6 @@ export function InquiryModal({
             </button>
           </form>
         )}
-      </div>
-    </div>
-  );
-}
-
-export function LeadsAdminModal({
-  leads,
-  shops,
-  onResetData,
-  onClose,
-}: {
-  leads: LeadInquiry[];
-  shops: ShopUnit[];
-  onResetData: () => void;
-  onClose: () => void;
-}) {
-  const handleExportCsv = () => {
-    const headers = ['ShopID,Code,Category,GROSS,OutDoor,Status,PricePerSqm'];
-    const rows = shops.map(
-      (s) => `${s.id},${s.code},${s.category},${s.grossArea},${s.outdoorArea},${s.status},${s.pricePerSqm}`
-    );
-    const blob = new Blob([[...headers, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'solaria_inventory_updated.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-indigo-400" />
-            <h3 className="text-base font-bold text-white">طلبات العملاء وإدارة المخزون</h3>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="space-y-4 p-5 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
-            <span className="text-slate-300">تصدير حالة الوحدات والأسعار الحالية كملف CSV:</span>
-            <div className="flex gap-2">
-              <button
-                onClick={handleExportCsv}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500"
-              >
-                تصدير CSV
-              </button>
-              <button
-                onClick={onResetData}
-                className="rounded-lg bg-slate-800 px-3 py-1.5 font-semibold text-slate-300 hover:bg-rose-600 hover:text-white"
-              >
-                إعادة ضبط البيانات الافتراضية
-              </button>
-            </div>
-          </div>
-
-          <div className="max-h-72 space-y-2 overflow-y-auto">
-            {leads.length === 0 ? (
-              <div className="py-8 text-center text-slate-500">
-                لا توجد طلبات حجز مسجلة بعد. جرّب إرسال طلب من وضع العميل!
-              </div>
-            ) : (
-              leads.map((lead) => (
-                <div key={lead.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white">
-                      {lead.clientName} — <span className="text-sky-400">{lead.shopCode}</span>
-                    </span>
-                    <span className="text-slate-400">{lead.phone}</span>
-                  </div>
-                  {lead.activityType && (
-                    <div className="mt-1 text-amber-300">النشاط: {lead.activityType}</div>
-                  )}
-                  {lead.notes && <div className="mt-1 text-slate-400">{lead.notes}</div>}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );

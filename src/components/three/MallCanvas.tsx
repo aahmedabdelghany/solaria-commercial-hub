@@ -1,11 +1,18 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CameraMode, CustomBrandingState, LightingPreset, ShopUnit } from '../../types';
+import {
+  CameraMode,
+  CustomBrandingState,
+  LightingPreset,
+  MeasurePoint,
+  ShopUnit,
+} from '../../types';
 import { MallEnvironment } from './MallEnvironment';
 import { ShopUnitMesh } from './ShopUnitMesh';
 import { CameraRig } from './CameraRig';
 import { CustomGlbViewer } from './CustomGlbViewer';
+import { MeasureTool3D } from './MeasureTool3D';
 
 interface MallCanvasProps {
   shops: ShopUnit[];
@@ -18,6 +25,17 @@ interface MallCanvasProps {
   isArchVizMode: boolean;
   customBranding: CustomBrandingState;
   customGlbUrl: string | null;
+  projectTitle?: string;
+  statusColors?: {
+    available: string;
+    reserved: string;
+    sold: string;
+  };
+  walkthroughIndex: number;
+  measureMode: boolean;
+  measurePoints: MeasurePoint[];
+  onMeasurePick: (pt: MeasurePoint) => void;
+  onCameraTelemetry?: (x: number, z: number, angleRad: number) => void;
   onSelectUnit: (unit: ShopUnit) => void;
   onGlbMeshesDetected: (names: string[]) => void;
 }
@@ -33,6 +51,13 @@ export function MallCanvas({
   isArchVizMode,
   customBranding,
   customGlbUrl,
+  projectTitle,
+  statusColors,
+  walkthroughIndex,
+  measureMode,
+  measurePoints,
+  onMeasurePick,
+  onCameraTelemetry,
   onSelectUnit,
   onGlbMeshesDetected,
 }: MallCanvasProps) {
@@ -53,6 +78,7 @@ export function MallCanvas({
           lighting={lighting}
           showFootfallArrows={showFootfallArrows}
           isTopView={cameraMode === 'top'}
+          projectTitle={projectTitle}
         />
 
         {customGlbUrl ? (
@@ -68,7 +94,6 @@ export function MallCanvas({
             {shops.map((unit) => {
               const isVisibleInFilter = filteredIds.has(unit.id);
               if (!isVisibleInFilter && selectedUnit?.id !== unit.id) {
-                // Keep subtle ghost footprint or render dimmed? Let's render only matching or dimmed shell
                 return (
                   <mesh
                     key={unit.id}
@@ -76,6 +101,10 @@ export function MallCanvas({
                     rotation={[0, unit.rotationY, 0]}
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (measureMode) {
+                        onMeasurePick({ x: e.point.x, y: e.point.y, z: e.point.z });
+                        return;
+                      }
                       onSelectUnit(unit);
                     }}
                   >
@@ -92,6 +121,9 @@ export function MallCanvas({
                   showUnitLabels={showUnitLabels}
                   isArchVizMode={isArchVizMode}
                   customBranding={customBranding}
+                  statusColors={statusColors}
+                  measureMode={measureMode}
+                  onMeasurePick={onMeasurePick}
                   onSelect={onSelectUnit}
                 />
               );
@@ -99,7 +131,18 @@ export function MallCanvas({
           </group>
         )}
 
-        <CameraRig cameraMode={cameraMode} selectedUnit={selectedUnit} />
+        <MeasureTool3D
+          active={measureMode}
+          points={measurePoints}
+          onPickPoint={onMeasurePick}
+        />
+
+        <CameraRig
+          cameraMode={cameraMode}
+          selectedUnit={selectedUnit}
+          walkthroughIndex={walkthroughIndex}
+          onCameraTelemetry={onCameraTelemetry}
+        />
       </Suspense>
     </Canvas>
   );

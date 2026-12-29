@@ -1,0 +1,19 @@
+{
+  "name": "Solaria Commercial Hub 3D",
+  "short_name": "Solaria 3D",
+  "description": "منصة العرض العقاري التفاعلي ثلاثي الأبعاد للوحدات التجارية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0ea5e9",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,119 +1,203 @@
-import { Building2, MapPin, ShieldCheck, Upload, Users } from 'lucide-react';
-import { ShopUnit } from '../../types';
+import {
+  Building2,
+  GitCompare,
+  Heart,
+  LogOut,
+  MapPin,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
+import { AppConfig, AuthSession, ShopUnit, UserRole } from '../../types';
 
 interface TopNavbarProps {
   shops: ShopUnit[];
-  isAdminMode: boolean;
+  config: AppConfig;
+  currentRole: UserRole;
+  session: AuthSession | null;
+  isOnline: boolean;
   hasCustomGlb: boolean;
-  leadsCount: number;
-  onToggleAdmin: () => void;
+  compareCount: number;
+  favoritesCount: number;
+  onlyFavorites: boolean;
+  onToggleOnlyFavorites: () => void;
+  onOpenSmartMatch: () => void;
+  onOpenCompare: () => void;
   onOpenLocation: () => void;
   onOpenGlbModal: () => void;
-  onOpenLeadsModal: () => void;
+  onAdminButtonClick: () => void;
+  onLogout: () => void;
 }
 
 export function TopNavbar({
   shops,
-  isAdminMode,
+  config,
+  currentRole,
+  session,
+  isOnline,
   hasCustomGlb,
-  leadsCount,
-  onToggleAdmin,
+  compareCount,
+  favoritesCount,
+  onlyFavorites,
+  onToggleOnlyFavorites,
+  onOpenSmartMatch,
+  onOpenCompare,
   onOpenLocation,
   onOpenGlbModal,
-  onOpenLeadsModal,
+  onAdminButtonClick,
+  onLogout,
 }: TopNavbarProps) {
+  const isAuthenticated = currentRole !== 'visitor';
   const available = shops.filter((s) => s.status === 'available').length;
   const reserved = shops.filter((s) => s.status === 'reserved').length;
   const sold = shops.filter((s) => s.status === 'sold').length;
 
   return (
-    <header className="pointer-events-auto relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-slate-950/85 px-4 py-2.5 backdrop-blur-xl">
+    <header className="pointer-events-auto relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/90 px-4 py-2 backdrop-blur-xl">
       {/* Brand */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 shadow-lg shadow-sky-500/20">
-          <Building2 className="h-5 w-5 text-white" />
-        </div>
+        {config.logoUrl ? (
+          <img
+            src={config.logoUrl}
+            alt={config.projectNameEn}
+            className="h-10 w-10 rounded-xl border border-slate-700 object-cover"
+          />
+        ) : (
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl shadow-lg"
+            style={{
+              background: `linear-gradient(135deg, ${config.colors.primary}, ${config.colors.secondary})`,
+            }}
+          >
+            <Building2 className="h-5 w-5 text-white" />
+          </div>
+        )}
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-extrabold tracking-tight text-white">
-              SOLARIA MALL <span className="text-sky-400">3D</span>
+            <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white">
+              {config.rtl ? config.projectNameAr : config.projectNameEn}
             </h1>
-            <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300 border border-sky-500/30">
-              الدور الأرضي • {shops.length} وحدة
+            <span className="hidden sm:inline-block rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300 border border-sky-500/30">
+              {shops.length} وحدة
+            </span>
+            <span
+              title={isOnline ? 'متصل' : 'وضع عدم الاتصال (Offline PWA)'}
+              className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                isOnline ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/15 text-amber-300'
+              }`}
+            >
+              {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
-            منصة العرض التفاعلي والمبيعات العقارية
-          </p>
+          <p className="text-[11px] text-slate-400">{config.projectNameEn}</p>
         </div>
       </div>
 
       {/* Live Inventory Counters */}
-      <div className="hidden xl:flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs">
+      <div className="hidden 2xl:flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs">
         <div className="flex items-center gap-1.5 px-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow shadow-emerald-500/50" />
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: config.colors.statusAvailable }} />
           <span className="text-slate-300">متاح:</span>
-          <span className="font-bold text-emerald-400">{available}</span>
+          <span className="font-bold text-white">{available}</span>
         </div>
         <div className="h-4 w-px bg-slate-800" />
         <div className="flex items-center gap-1.5 px-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-500 shadow shadow-amber-500/50" />
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: config.colors.statusReserved }} />
           <span className="text-slate-300">محجوز:</span>
-          <span className="font-bold text-amber-400">{reserved}</span>
+          <span className="font-bold text-white">{reserved}</span>
         </div>
         <div className="h-4 w-px bg-slate-800" />
         <div className="flex items-center gap-1.5 px-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-500 shadow shadow-rose-500/50" />
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: config.colors.statusSold }} />
           <span className="text-slate-300">مباع:</span>
-          <span className="font-bold text-rose-400">{sold}</span>
+          <span className="font-bold text-white">{sold}</span>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
-          onClick={onOpenLocation}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/60 hover:bg-slate-800"
+          onClick={onOpenSmartMatch}
+          className="flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/25"
         >
-          <MapPin className="h-4 w-4 text-sky-400" />
-          <span className="hidden sm:inline">موقع المشروع</span>
+          <Sparkles className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">بحث ذكي</span>
         </button>
 
         <button
-          onClick={onOpenGlbModal}
-          className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-            hasCustomGlb
-              ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-              : 'border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-sky-500/60 hover:bg-slate-800'
+          onClick={onOpenCompare}
+          className="flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/60"
+        >
+          <GitCompare className="h-3.5 w-3.5 text-sky-400" />
+          <span className="hidden md:inline">مقارنة ({compareCount})</span>
+        </button>
+
+        <button
+          onClick={onToggleOnlyFavorites}
+          className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+            onlyFavorites
+              ? 'border-rose-500 bg-rose-500/20 text-rose-300'
+              : 'border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-rose-500/50'
           }`}
         >
-          <Upload className="h-4 w-4 text-amber-400" />
-          <span className="hidden sm:inline">
-            {hasCustomGlb ? 'موديل GLB مخصص' : 'رفع موديل GLB'}
-          </span>
+          <Heart className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-rose-400 text-rose-400' : 'text-rose-400'}`} />
+          <span className="hidden md:inline">({favoritesCount})</span>
         </button>
 
-        {isAdminMode && (
+        <button
+          onClick={onOpenLocation}
+          className="flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/60"
+        >
+          <MapPin className="h-3.5 w-3.5 text-sky-400" />
+          <span className="hidden lg:inline">الموقع</span>
+        </button>
+
+        {currentRole === 'developer' && (
           <button
-            onClick={onOpenLeadsModal}
-            className="flex items-center gap-1.5 rounded-xl border border-indigo-500/50 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+            onClick={onOpenGlbModal}
+            className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+              hasCustomGlb
+                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                : 'border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-sky-500/60'
+            }`}
           >
-            <Users className="h-4 w-4 text-indigo-400" />
-            <span>العملاء ({leadsCount})</span>
+            <Upload className="h-3.5 w-3.5 text-amber-400" />
+            <span className="hidden lg:inline">{hasCustomGlb ? 'GLB مفعل' : 'رفع GLB'}</span>
           </button>
         )}
 
         <button
-          onClick={onToggleAdmin}
-          className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition shadow-sm ${
-            isAdminMode
+          onClick={onAdminButtonClick}
+          className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition shadow-sm ${
+            currentRole === 'developer'
               ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-              : 'border border-slate-700 bg-slate-800/90 text-slate-200 hover:bg-slate-700'
+              : currentRole === 'sales'
+                ? 'bg-sky-500 text-white hover:bg-sky-400'
+                : 'border border-slate-700 bg-slate-800/90 text-slate-200 hover:bg-slate-700'
           }`}
         >
-          <ShieldCheck className="h-4 w-4" />
-          <span>{isAdminMode ? 'وضع السيلز (مفعل)' : 'لوحة السيلز'}</span>
+          {isAuthenticated ? <Settings className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+          <span>
+            {currentRole === 'developer'
+              ? `المطور (${session?.username})`
+              : currentRole === 'sales'
+                ? `المبيعات (${session?.username})`
+                : 'دخول الإدارة'}
+          </span>
         </button>
+
+        {isAuthenticated && (
+          <button
+            onClick={onLogout}
+            title="تسجيل الخروج"
+            className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-rose-500 hover:text-rose-400"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </header>
   );

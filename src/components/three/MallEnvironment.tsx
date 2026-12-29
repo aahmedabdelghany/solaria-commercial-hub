@@ -13,6 +13,7 @@ interface MallEnvironmentProps {
   lighting: LightingPreset;
   showFootfallArrows: boolean;
   isTopView: boolean;
+  projectTitle?: string;
 }
 
 function ArchitecturalTree({ position }: { position: [number, number, number] }) {
@@ -353,6 +354,7 @@ export function MallEnvironment({
   lighting,
   showFootfallArrows,
   isTopView,
+  projectTitle = 'SOLARIA MALL',
 }: MallEnvironmentProps) {
   const isNight = lighting === 'night';
   const isGolden = lighting === 'golden';
@@ -546,7 +548,7 @@ export function MallEnvironment({
       <EntrancePortal
         position={[0, 0, 38.5]}
         rotationY={0}
-        label="SOLARIA MALL"
+        label={projectTitle}
         isNight={isNight}
         woodTex={woodTex}
       />

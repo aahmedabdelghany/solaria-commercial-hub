@@ -1,0 +1,5 @@
+code,floor,category,grossArea,outdoorArea,pricePerSqm,outdoorPricePerSqm,status,zone,frontage,view
+GF-01,GF,shop,65,0,135000,45000,available,الممشى الشمالي (F&B Promenade),واجهة زجاجية 7.2م,إطلالة على الممشى الشمالي
+GF-04,GF,restaurant,76,18,155000,50000,reserved,الممشى الشمالي (F&B Promenade),واجهة زجاجية 8.4م + تراس,إطلالة مباشرة على البلازا
+GF-62,GF,shop,120,137,168000,55000,available,جزر البلازا الوسطى (فلاجشيب),واجهة بانورامية 10.5م,إطلالة بانورامية على النافورة الوسطى
+FF-01,FF,clinic,82,0,98000,0,available,الدور الأول - الجناح الطبي,واجهة 6.8م,إطلالة على الساحة الرئيسية

@@ -1,0 +1,77 @@
+{
+  "_comment": "ملف إعدادات مثال جاهز للاستيراد من لوحة التحكم -> إدارة الثيم والبراندنج (Config Import)",
+  "version": "2.0.0",
+  "projectNameAr": "فيرتو كوميرشال بلازا",
+  "projectNameEn": "VERTO COMMERCIAL PLAZA",
+  "logoUrl": "",
+  "colors": {
+    "primary": "#10b981",
+    "secondary": "#0f766e",
+    "accent": "#eab308",
+    "background": "#04120e",
+    "surface": "#0b1f19",
+    "text": "#f8fafc",
+    "statusAvailable": "#22c55e",
+    "statusReserved": "#f59e0b",
+    "statusSold": "#ef4444"
+  },
+  "fonts": {
+    "arabic": "Cairo",
+    "english": "Inter"
+  },
+  "hero": {
+    "enabled": true,
+    "titleAr": "مرحباً بكم في فيرتو بلازا التفاعلي",
+    "titleEn": "Welcome to Verto Interactive Plaza",
+    "subtitleAr": "اختر وحدتك التجارية على الطبيعة بالـ 3D وقارن أنظمة السداد فوراً",
+    "subtitleEn": "Explore commercial units in real-time 3D and compare payment plans",
+    "imageUrl": "/images/location-aerial-2.jpg"
+  },
+  "location": {
+    "addressAr": "التجمع الخامس — محور التسعين الشمالي",
+    "addressEn": "New Cairo — North 90th Axis",
+    "mapImage1": "/images/location-aerial-1.jpg",
+    "mapImage2": "/images/location-aerial-2.jpg",
+    "landmarks": [
+      { "id": "lm-1", "nameAr": "شارع التسعين الشمالي", "nameEn": "North 90th St", "distance": "مباشر", "category": "محور رئيسي" },
+      { "id": "lm-2", "nameAr": "محطة المونوريل", "nameEn": "Monorail Station", "distance": "4 دقائق", "category": "مواصلات" }
+    ]
+  },
+  "floors": [
+    { "id": "GF", "nameAr": "الدور الأرضي", "nameEn": "Ground Floor" },
+    { "id": "FF", "nameAr": "الدور الأول", "nameEn": "First Floor" }
+  ],
+  "categories": [
+    { "id": "shop", "nameAr": "محل تجاري", "nameEn": "Retail Shop" },
+    { "id": "restaurant", "nameAr": "مطعم / كافيه", "nameEn": "Restaurant & Cafe" },
+    { "id": "clinic", "nameAr": "عيادة طبية", "nameEn": "Medical Clinic" }
+  ],
+  "contact": {
+    "phone": "+201000000000",
+    "whatsapp": "201000000000",
+    "email": "sales@vertoplaza.example",
+    "salesOfficeHours": "10:00 AM - 10:00 PM"
+  },
+  "currency": {
+    "code": "EGP",
+    "symbolAr": "ج.م",
+    "symbolEn": "EGP"
+  },
+  "defaultLanguage": "ar",
+  "rtl": true,
+  "sessionTimeoutMinutes": 240,
+  "visibility": {
+    "showPublicPricesToVisitors": true,
+    "showInternalPriceToVisitors": false,
+    "showInternalNotesToVisitors": false,
+    "showHiddenUnitsToVisitors": false
+  },
+  "firebase": {
+    "enabled": false,
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "appId": "",
+    "collectionName": "units"
+  }
+}

@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useState } from 'react';
 import { Html, Text } from '@react-three/drei';
-import { CustomBrandingState, ShopUnit, StorefrontTheme } from '../../types';
+import { CustomBrandingState, MeasurePoint, ShopUnit, StorefrontTheme } from '../../types';
 import { getTravertineTextures, getWoodSlatsTextures } from './proceduralTextures';
 
 interface ShopUnitMeshProps {
@@ -9,6 +9,13 @@ interface ShopUnitMeshProps {
   showUnitLabels: boolean;
   isArchVizMode: boolean;
   customBranding: CustomBrandingState;
+  statusColors?: {
+    available: string;
+    reserved: string;
+    sold: string;
+  };
+  measureMode?: boolean;
+  onMeasurePick?: (pt: MeasurePoint) => void;
   onSelect: (unit: ShopUnit) => void;
 }
 
@@ -247,6 +254,9 @@ export function ShopUnitMesh({
   showUnitLabels,
   isArchVizMode,
   customBranding,
+  statusColors,
+  measureMode,
+  onMeasurePick,
   onSelect,
 }: ShopUnitMeshProps) {
   const [hovered, setHovered] = useState(false);
@@ -254,7 +264,16 @@ export function ShopUnitMesh({
   const woodTex = useMemo(() => getWoodSlatsTextures(3, 1), []);
 
   const [w, h, d] = unit.size;
-  const statusStyle = STATUS_COLORS[unit.status];
+  const baseColor =
+    unit.status === 'available'
+      ? statusColors?.available || STATUS_COLORS.available.base
+      : unit.status === 'reserved'
+        ? statusColors?.reserved || STATUS_COLORS.reserved.base
+        : statusColors?.sold || STATUS_COLORS.sold.base;
+  const statusStyle = {
+    ...STATUS_COLORS[unit.status],
+    base: baseColor,
+  };
   const isHighlighted = isSelected || hovered;
 
   const brandLabel =
@@ -275,6 +294,10 @@ export function ShopUnitMesh({
       rotation={[0, unit.rotationY, 0]}
       onClick={(e) => {
         e.stopPropagation();
+        if (measureMode && onMeasurePick) {
+          onMeasurePick({ x: e.point.x, y: e.point.y, z: e.point.z });
+          return;
+        }
         onSelect(unit);
       }}
       onPointerOver={(e) => {

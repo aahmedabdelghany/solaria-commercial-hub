@@ -77,7 +77,6 @@ const RAW_SOLARIA_SHOPS: RawCsvShop[] = [
   { id: 66, category: 'shop', grossArea: 107, outdoorArea: 117 },
 ];
 
-// Deterministic realistic sales status distribution for demo presentation
 function getInitialStatus(id: number): UnitStatus {
   if ([4, 7, 12, 18, 22, 27, 37, 46, 55, 62, 66].includes(id)) return 'sold';
   if ([2, 6, 14, 20, 24, 28, 38, 43, 58, 61].includes(id)) return 'reserved';
@@ -92,7 +91,7 @@ function getBasePricePerSqm(raw: RawCsvShop, zone: string): number {
   return base;
 }
 
-function computeWidth(grossArea: number, depth: number, minW = 4.2, maxW = 10.5): number {
+export function computeWidth(grossArea: number, depth: number, minW = 4.2, maxW = 10.5): number {
   return Math.max(minW, Math.min(maxW, Number((grossArea / depth).toFixed(2))));
 }
 
@@ -107,6 +106,7 @@ function layoutLinearWing(
     rotationY: number;
     facingDirection: 'north' | 'south' | 'east' | 'west';
     zone: string;
+    view: string;
     centerOffset?: number;
   }
 ): ShopUnit[] {
@@ -127,6 +127,7 @@ function layoutLinearWing(
     return {
       id: raw.id,
       code: `GF-${String(raw.id).padStart(2, '0')}`,
+      floor: 'GF',
       category: raw.category,
       grossArea: raw.grossArea,
       outdoorArea: raw.outdoorArea,
@@ -135,6 +136,11 @@ function layoutLinearWing(
       pricePerSqm: getBasePricePerSqm(raw, options.zone),
       outdoorPricePerSqm: 45000,
       ceilingHeight: options.height,
+      frontage: `واجهة زجاجية ${w.toFixed(1)} م`,
+      view: raw.outdoorArea > 0 ? `${options.view} + تراس خاص` : options.view,
+      internalPricePerSqm: Math.round(getBasePricePerSqm(raw, options.zone) * 0.88),
+      internalNotes: raw.id % 10 === 0 ? 'متاح خصم كاش حتى 10% بموافقة الإدارة' : '',
+      isHiddenFromVisitors: false,
       position,
       size: [w, options.height, options.depth],
       rotationY: options.rotationY,
@@ -148,32 +154,31 @@ export function buildInitialShops(): ShopUnit[] {
   const byId = new Map(RAW_SOLARIA_SHOPS.map((s) => [s.id, s]));
   const pick = (ids: number[]) => ids.map((id) => byId.get(id)!).filter(Boolean);
 
-  // Wing 1: North F&B & Retail Promenade (IDs 1..15)
   const northWing = layoutLinearWing(pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), {
     axis: 'x',
     fixedCoord: -36,
     depth: 9,
     height: 5.2,
     gap: 0.45,
-    rotationY: 0, // faces +Z (South toward courtyard)
+    rotationY: 0,
     facingDirection: 'south',
     zone: 'الممشى الشمالي (F&B Promenade)',
+    view: 'إطلالة على الممشى الشمالي والبلازا',
   });
 
-  // Wing 2A: South Main Facade - West Side (IDs 16..22)
   const southWestWing = layoutLinearWing(pick([16, 17, 18, 19, 20, 21, 22]), {
     axis: 'x',
     fixedCoord: 36,
     depth: 9,
     height: 5.2,
     gap: 0.45,
-    rotationY: Math.PI, // faces -Z (North into courtyard)
+    rotationY: Math.PI,
     facingDirection: 'north',
     zone: 'الواجهة الرئيسية - غرب',
+    view: 'إطلالة على المدخل الرئيسي والساحة',
     centerOffset: -27,
   });
 
-  // Wing 2B: South Main Facade - East Side (IDs 23..29)
   const southEastWing = layoutLinearWing(pick([23, 24, 25, 26, 27, 28, 29]), {
     axis: 'x',
     fixedCoord: 36,
@@ -183,55 +188,56 @@ export function buildInitialShops(): ShopUnit[] {
     rotationY: Math.PI,
     facingDirection: 'north',
     zone: 'الواجهة الرئيسية - شرق',
+    view: 'إطلالة على المدخل الرئيسي والساحة',
     centerOffset: 27,
   });
 
-  // Wing 3: West Arcade (IDs 30..39)
   const westWing = layoutLinearWing(pick([30, 31, 32, 33, 34, 35, 36, 37, 38, 39]), {
     axis: 'z',
     fixedCoord: -54,
     depth: 8.5,
     height: 5.0,
     gap: 0.45,
-    rotationY: Math.PI / 2, // faces +X (East into courtyard)
+    rotationY: Math.PI / 2,
     facingDirection: 'east',
     zone: 'الجناح الغربي (West Arcade)',
+    view: 'إطلالة على الممشى الغربي',
   });
 
-  // Wing 4: East Boulevard (IDs 40..49)
   const eastWing = layoutLinearWing(pick([40, 41, 42, 43, 44, 45, 46, 47, 48, 49]), {
     axis: 'z',
     fixedCoord: 54,
     depth: 8.5,
     height: 5.0,
     gap: 0.45,
-    rotationY: -Math.PI / 2, // faces -X (West into courtyard)
+    rotationY: -Math.PI / 2,
     facingDirection: 'west',
     zone: 'البوليفارد الشرقي (East Boulevard)',
+    view: 'إطلالة على البوليفارد الشرقي',
   });
 
-  // Wing 5: Central North Island overlooking Fountain Plaza (IDs 50..57)
   const centralNorth = layoutLinearWing(pick([50, 51, 52, 53, 54, 55, 56, 57]), {
     axis: 'x',
     fixedCoord: -13.5,
     depth: 8.5,
     height: 5.4,
     gap: 0.5,
-    rotationY: 0, // faces +Z (Fountain Plaza)
+    rotationY: 0,
     facingDirection: 'south',
     zone: 'جزر البلازا الوسطى (شمال)',
+    view: 'إطلالة مباشرة على النافورة الوسطى',
   });
 
-  // Wing 6: Central South Flagship Island overlooking Fountain Plaza (IDs 58..66)
   const centralSouth = layoutLinearWing(pick([58, 59, 60, 61, 62, 63, 64, 65, 66]), {
     axis: 'x',
     fixedCoord: 13.5,
     depth: 9.5,
     height: 5.8,
     gap: 0.5,
-    rotationY: Math.PI, // faces -Z (Fountain Plaza)
+    rotationY: Math.PI,
     facingDirection: 'north',
     zone: 'جزر البلازا الوسطى (فلاجشيب)',
+    view: 'إطلالة بانورامية على النافورة الوسطى',
   });
 
   return [
@@ -245,12 +251,87 @@ export function buildInitialShops(): ShopUnit[] {
   ].sort((a, b) => a.id - b.id);
 }
 
+/**
+ * Generates clean non-overlapping 3D coordinates for arbitrary imported unit lists.
+ */
+export function autoLayoutImportedUnits(
+  items: Omit<ShopUnit, 'position' | 'size' | 'rotationY' | 'facingDirection'>[]
+): ShopUnit[] {
+  const baseline = buildInitialShops();
+  const byCode = new Map(baseline.map((b) => [b.code.toUpperCase(), b]));
+
+  const slots: Array<{
+    axis: 'x' | 'z';
+    fixedCoord: number;
+    depth: number;
+    height: number;
+    rotationY: number;
+    facingDirection: 'north' | 'south' | 'east' | 'west';
+  }> = [
+    { axis: 'x', fixedCoord: -36, depth: 9, height: 5.2, rotationY: 0, facingDirection: 'south' },
+    { axis: 'x', fixedCoord: -13.5, depth: 8.5, height: 5.4, rotationY: 0, facingDirection: 'south' },
+    { axis: 'x', fixedCoord: 13.5, depth: 9.5, height: 5.8, rotationY: Math.PI, facingDirection: 'north' },
+    { axis: 'x', fixedCoord: 36, depth: 9, height: 5.2, rotationY: Math.PI, facingDirection: 'north' },
+    { axis: 'z', fixedCoord: -54, depth: 8.5, height: 5.0, rotationY: Math.PI / 2, facingDirection: 'east' },
+    { axis: 'z', fixedCoord: 54, depth: 8.5, height: 5.0, rotationY: -Math.PI / 2, facingDirection: 'west' },
+  ];
+
+  // If all units match known baseline codes, preserve their architectural placement cleanly
+  const unplaced: typeof items = [];
+  const placed: ShopUnit[] = [];
+
+  for (const item of items) {
+    const match = byCode.get(item.code.toUpperCase());
+    if (match) {
+      placed.push({
+        ...item,
+        position: match.position,
+        size: [
+          computeWidth(item.grossArea, match.size[2]),
+          item.ceilingHeight || match.size[1],
+          match.size[2],
+        ],
+        rotationY: match.rotationY,
+        facingDirection: match.facingDirection,
+      });
+    } else {
+      unplaced.push(item);
+    }
+  }
+
+  // Place any brand-new codes along wings in clean grid rows
+  const perRow = Math.max(1, Math.ceil(unplaced.length / slots.length));
+  unplaced.forEach((item, idx) => {
+    const wing = slots[Math.floor(idx / perRow) % slots.length];
+    const indexInWing = idx % perRow;
+    const w = computeWidth(item.grossArea, wing.depth);
+    const offset = (indexInWing - (perRow - 1) / 2) * 7.2;
+    const h = item.ceilingHeight || wing.height;
+    const pos: [number, number, number] =
+      wing.axis === 'x' ? [offset, h / 2, wing.fixedCoord] : [wing.fixedCoord, h / 2, offset];
+
+    placed.push({
+      ...item,
+      position: pos,
+      size: [w, h, wing.depth],
+      rotationY: wing.rotationY,
+      facingDirection: wing.facingDirection,
+    });
+  });
+
+  return placed.sort((a, b) => a.id - b.id);
+}
+
 export function calculateUnitPrice(unit: ShopUnit): number {
   return unit.grossArea * unit.pricePerSqm + unit.outdoorArea * unit.outdoorPricePerSqm;
 }
 
-export function formatEGP(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: 0,
-  }).format(amount) + ' ج.م';
+export function formatEGP(amount: number, currencySymbol = 'ج.م'): string {
+  return (
+    new Intl.NumberFormat('en-US', {
+      maximumFractionDigits: 0,
+    }).format(amount) +
+    ' ' +
+    currencySymbol
+  );
 }
